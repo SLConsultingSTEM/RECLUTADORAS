@@ -22,6 +22,7 @@ import { useProyectos } from '@modules/proyectos/presentation/useProyectos'
 import { ProyectoInfo } from '@modules/proyectos/presentation/ProyectoInfo'
 import { ProyectoInfoEditor } from '@modules/proyectos/presentation/ProyectoInfoEditor'
 import { ProyectoForm } from '@modules/proyectos/presentation/ProyectoForm'
+import { SolicitudesPanel } from '@modules/solicitudes/presentation/SolicitudesPanel'
 import { sanitizeHtml } from '@shared/security/sanitize'
 import { Alert } from '@shared/ui/Alert'
 import { Card } from '@shared/ui/Card'
@@ -34,14 +35,16 @@ import {
   IconFileText,
   IconFolder,
   IconInbox,
+  IconListChecks,
   IconUserPlus,
 } from '@shared/ui/icons'
 import styles from './HomePage.module.css'
 
-type ReclutarView = 'info' | 'registrar'
+type ReclutarView = 'info' | 'registrar' | 'solicitud'
 
 function parseView(value: string | null): ReclutarView {
   if (value === 'registrar') return 'registrar'
+  if (value === 'solicitud') return 'solicitud'
   return 'info'
 }
 
@@ -181,6 +184,11 @@ export function NuevoRegistroPage() {
       label: 'Registrar',
       icon: <IconUserPlus size={16} />,
     },
+    {
+      id: 'solicitud',
+      label: canEditInfo ? 'Solicitudes' : 'Mi solicitud',
+      icon: <IconListChecks size={16} />,
+    },
   ]
 
   return (
@@ -255,7 +263,9 @@ export function NuevoRegistroPage() {
 
           <SoftSwap loading={!contentReady} skeleton={<SkeletonBlock height={320} />}>
             {selected ? (
-              view === 'registrar' ? (
+              view === 'solicitud' ? (
+                <SolicitudesPanel key={`solicitud-${selected.id}`} proyecto={selected} />
+              ) : view === 'registrar' ? (
                 <ProyectoForm
                   key={`form-${selected.id}`}
                   proyecto={selected}

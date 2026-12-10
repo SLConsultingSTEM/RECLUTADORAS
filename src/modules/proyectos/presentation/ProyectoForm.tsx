@@ -76,13 +76,17 @@ const participanteRepository = createParticipanteRepository()
 /** "Cuestionario · Marca" → grupo "Cuestionario", nombre "Marca". */
 /**
  * La API responde QUOTA_FULL cuando el cuadre de muestra ya llegó al ideal para
- * ese perfil (su ciudad, su marca, su rango de edad…). No hay nada que corregir
- * en el formulario, así que se trata como aviso y no como error.
+ * ese perfil (su ciudad, su marca, su rango de edad…), y OUTSIDE_REQUEST o
+ * REQUEST_FULL cuando la persona no cumple lo que la coordinadora le pidió a la
+ * reclutadora o esa fila ya se llenó. No hay nada que corregir en el
+ * formulario, así que se trata como aviso y no como error.
  */
+const CODIGOS_PERFIL_COMPLETO = new Set(['QUOTA_FULL', 'OUTSIDE_REQUEST', 'REQUEST_FULL'])
+
 function esCuadreCompleto(err: unknown): err is ApiError {
   if (!(err instanceof ApiError)) return false
   const cuerpo = err.body as { code?: string } | null
-  return cuerpo?.code === 'QUOTA_FULL'
+  return CODIGOS_PERFIL_COMPLETO.has(cuerpo?.code ?? '')
 }
 
 function separarEtiquetaDestino(etiqueta: string) {

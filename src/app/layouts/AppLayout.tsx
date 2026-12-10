@@ -9,6 +9,7 @@ import {
   IconFolder,
   IconHome,
   IconLayers,
+  IconListChecks,
   IconLogout,
   IconMenu,
   IconUserPlus,
@@ -81,10 +82,13 @@ function PageIcon({ name }: { name: PageMeta['icon'] }) {
   return <IconHome size={18} />
 }
 
-function buildNuevoRegistroPath(vista: 'info' | 'registrar', proyectoId?: string | null) {
+function buildNuevoRegistroPath(
+  vista: 'info' | 'registrar' | 'solicitud',
+  proyectoId?: string | null,
+) {
   const params = new URLSearchParams()
   if (proyectoId) params.set('proyecto', proyectoId)
-  if (vista === 'registrar') params.set('vista', 'registrar')
+  if (vista !== 'info') params.set('vista', vista)
   const query = params.toString()
   return query ? `/nuevo-registro?${query}` : '/nuevo-registro'
 }
@@ -109,8 +113,10 @@ export function AppLayout() {
   const proyectoId = searchParams.get('proyecto')
   const vistaRegistrar =
     location.pathname === '/nuevo-registro' && searchParams.get('vista') === 'registrar'
+  const vistaSolicitud =
+    location.pathname === '/nuevo-registro' && searchParams.get('vista') === 'solicitud'
   const vistaInformacion =
-    location.pathname === '/nuevo-registro' && searchParams.get('vista') !== 'registrar'
+    location.pathname === '/nuevo-registro' && !vistaRegistrar && !vistaSolicitud
 
   function clearMenuCloseTimer() {
     if (menuCloseTimerRef.current != null) {
@@ -240,8 +246,14 @@ export function AppLayout() {
         icon: <IconUserPlus size={22} />,
         isActive: vistaRegistrar,
       },
+      {
+        to: buildNuevoRegistroPath('solicitud', proyectoId),
+        label: coordinadora ? 'Solicitudes' : 'Solicitud',
+        icon: <IconListChecks size={22} />,
+        isActive: vistaSolicitud,
+      },
     ]
-  }, [inGestionSection, proyectoId, vistaInformacion, vistaRegistrar])
+  }, [coordinadora, inGestionSection, proyectoId, vistaInformacion, vistaRegistrar, vistaSolicitud])
 
   const showBottomNav = bottomNavItems.length > 0
   const activeSideNavIndex = sideNavItems.findIndex((item) => item.to === location.pathname)
